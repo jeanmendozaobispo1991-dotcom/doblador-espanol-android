@@ -57,9 +57,12 @@
   }
   async function desdeHtml(id) {
     const t = await (await fetch('/watch?v=' + id)).text();
-    const i = t.indexOf('ytInitialPlayerResponse = ');
-    if (i < 0) return null;
-    const j = i + 'ytInitialPlayerResponse = '.length;
+    for (const m of t.matchAll(/ytInitialPlayerResponse\s*=\s*(?=['{])/g)) {
+      try { const d = leerDatos(t, m.index + m[0].length); if (d?.videoDetails) return d; } catch {}
+    }
+    return null;
+  }
+  function leerDatos(t, j) {
     if (t[j] !== "'") return recortar(t, j);
     // La versión móvil lo guarda como texto con códigos \xNN.
     const crudo = t.slice(j + 1, t.indexOf("';", j))
@@ -84,6 +87,8 @@
   async function obtener(idioma) {
     const rep = reproductor();
     const datos = await datosDe(new URL(location.href).searchParams.get('v'));
+    const permiso = window.ytInitialPlayerResponse?.playabilityStatus?.status;
+    if (!datos && permiso && permiso !== 'OK') return { error: 'bloqueado' };
     if (!datos) {
       console.log('dbl sin datos: ' + JSON.stringify({ rep: !!rep, api: typeof rep?.getPlayerResponse, global: typeof window.ytInitialPlayerResponse }));
       return { error: 'sin-video' };

@@ -5,7 +5,9 @@
     <style name="Tema" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <item name="android:windowLightStatusBar">@bool/claro</item>
     </style>
+    <bool name="claro">true</bool>
     <style name="Ayuda"><item name="android:textSize">14sp</item><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:textColor">?android:attr/textColorSecondary</item></style>
     <style name="Titulo"><item name="android:textSize">19sp</item><item name="android:textStyle">bold</item><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">26dp</item><item name="android:textColor">?android:attr/textColorPrimary</item></style>
     <style name="Rotulo"><item name="android:textSize">15sp</item><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:layout_marginTop">14dp</item><item name="android:textColor">?android:attr/textColorPrimary</item></style>

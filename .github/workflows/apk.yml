@@ -16,7 +16,7 @@ jobs:
           mkdir final && cp app/build/outputs/apk/release/app-release-unsigned.apk final/doblador-sin-firma.apk
       - name: Compilar la versión de prueba
         run: |
-          gradle --no-daemon -Pservidor=ws://10.0.2.2:8765/x :app:assembleDebug :tono:assembleDebug
+          gradle --no-daemon -Pservidor=ws://10.0.2.2:8765/x -Ppaginas=http://10.0.2.2:8766/ :app:assembleDebug :tono:assembleDebug
           mkdir prueba && cp app/build/outputs/apk/debug/app-debug.apk prueba/app.apk && cp tono/build/outputs/apk/debug/tono-debug.apk prueba/tono.apk
       - uses: actions/upload-artifact@v4
         with: { name: doblador-sin-firma, path: final }
@@ -40,6 +40,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           npm i --no-save ws && mkdir salida && cp pruebas/gem.js gem.js
           nohup node gem.js > node.log 2>&1 &
+          nohup node pruebas/youtube_falso.js > yt.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

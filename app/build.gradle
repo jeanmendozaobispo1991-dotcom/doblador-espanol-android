@@ -1,5 +1,6 @@
 plugins { id "com.android.application" }
 def servidor = project.findProperty("servidor") ?: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+def paginas = project.findProperty("paginas") ?: "https://m.youtube.com/"
 android {
     namespace "pe.doblador.app"
     compileSdk 35
@@ -9,6 +10,7 @@ android {
         targetSdk 34
         versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
         versionName "1.0"
+        buildConfigField "String", "PAGINAS", "\"$paginas\""
         buildConfigField "String", "SERVIDOR", "\"$servidor\""
     }
     buildFeatures { buildConfig true }

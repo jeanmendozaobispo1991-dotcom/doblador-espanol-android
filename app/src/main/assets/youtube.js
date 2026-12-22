@@ -2,6 +2,7 @@
 (() => {
   const ERRORES = {
     'sin-video': 'No pude leer este video. Recarga la página.',
+    'bloqueado': 'YouTube no deja ver este video sin iniciar sesión. Usa el modo con clave.',
     'sin-subtitulos': 'Este video no tiene subtítulos. Usa el modo con clave de Gemini.',
     'sin-acceso': 'YouTube no entregó los subtítulos. Recarga e intenta otra vez.',
     'ya-esta': 'Este video ya está en ese idioma.',

@@ -103,7 +103,7 @@ public class YoutubeActivity extends Activity {
         String t = Intent.ACTION_SEND.equals(i.getAction()) ? i.getStringExtra(Intent.EXTRA_TEXT) : null;
         Matcher m = VIDEO.matcher(t == null ? "" : t);
         automatico = m.find();                      // al compartir un video, se dobla solo
-        web.loadUrl("https://m.youtube.com/" + (automatico ? "watch?v=" + m.group(1) : ""));
+        web.loadUrl(BuildConfig.PAGINAS + (automatico ? "watch?v=" + m.group(1) : ""));
     }
 
     private String leer(String n) {
@@ -120,7 +120,7 @@ public class YoutubeActivity extends Activity {
     private void subtitulo(String t) { sub.setText(t); sub.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }
 
     private void pantallaCompleta(boolean si) {
-        getWindow().getDecorView().setSystemUiVisibility(si ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : 0);
+        getWindow().getDecorView().setSystemUiVisibility(si ? View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY : getResources().getBoolean(R.bool.claro) ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0);
     }
     private void salirCompleta() {
         completa.removeAllViews();
@@ -154,6 +154,7 @@ public class YoutubeActivity extends Activity {
         @JavascriptInterface public void hablar(int id, String t, float vel, float vol) {
             Bundle p = new Bundle();
             p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol);
+            if (BuildConfig.DEBUG) Log.i("Doblador", "voz " + vel + " " + t);
             tts.setSpeechRate(vel);
             if (tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, String.valueOf(id)) != TextToSpeech.SUCCESS) desdeFondo("window.__voz&&__voz('error'," + id + ")");
         }

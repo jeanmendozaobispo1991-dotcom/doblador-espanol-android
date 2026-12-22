@@ -1,4 +1,4 @@
-"""Prueba la aplicación en un Android virtual: modo Gemini (servidor falso) y modo gratis (YouTube real)."""
+"""Prueba la aplicación en un Android virtual: modo Gemini (servidor falso) y modo gratis (página falsa, traductor y voz reales)."""
 import re, subprocess, time, xml.etree.ElementTree as ET
 PKG = 'pe.doblador.app'
 fallas = []
@@ -42,11 +42,13 @@ sh('input keyevent 3'); time.sleep(1)
 comprobar('el botón flotante detiene', tocar('✕')); time.sleep(2)
 comprobar('el servicio terminó', 'ServicioDoblaje' not in sh(f'dumpsys activity services {PKG}'))
 sh('am force-stop pe.doblador.tono')
-for i, v in enumerate(['arj7oStGLkU', 'jNQXAC9IVRw']):
+for i, v in enumerate(['jNQXAC9IVRw']):
     sh(f'am start -W -a android.intent.action.SEND -t text/plain -n {PKG}/.YoutubeActivity --es android.intent.extra.TEXT "https://youtu.be/{v}?si=abc"')
-    time.sleep(25); foto(f'4_gratis{i}a'); time.sleep(15); foto(f'4_gratis{i}b')
+    time.sleep(20); foto(f'4_gratis{i}a'); time.sleep(15); foto(f'4_gratis{i}b')
 log = adb('logcat', '-d'); open('salida/log.txt', 'w').write(log)
 print('\n'.join(l for l in log.splitlines() if re.search(r'I Doblador|W Doblador|DobladorWeb.*dbl|E AndroidRuntime', l))[-9000:])
 comprobar('sin cierres inesperados', f'Process: {PKG}' not in log)
-comprobar('modo gratis dobla un video real', 'gratis: activo' in log)
+comprobar('modo gratis empieza a doblar', 'gratis: activo' in log)
+frases = re.findall(r'I Doblador: voz [\d.]+ (.*)', log); print(frases)
+comprobar('traduce y habla en español', len(set(frases)) >= 4 and any('arroz' in f for f in frases))
 raise SystemExit(1 if fallas else 0)
