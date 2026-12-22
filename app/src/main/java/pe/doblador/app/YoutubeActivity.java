@@ -150,6 +150,7 @@ public class YoutubeActivity extends Activity {
             Bundle p = new Bundle();
             p.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol);
             if (BuildConfig.DEBUG) Log.i("Doblador", "voz " + vel + " " + t);
+            tts.setPitch(a.tono() / 100f);
             tts.setSpeechRate(vel);
             if (tts.speak(t, TextToSpeech.QUEUE_FLUSH, p, String.valueOf(id)) != TextToSpeech.SUCCESS) desdeFondo("window.__voz&&__voz('error'," + id + ")");
         }

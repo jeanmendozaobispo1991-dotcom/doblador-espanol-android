@@ -18,13 +18,19 @@ final class VozCelular {
         if (todas == null) return r;
         String clave = new Locale(idioma).getISO3Language();
         for (Voice v : todas) {
-            Set<String> f = v.getFeatures();
-            if (f != null && f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
-            if (v.getName().endsWith("-language")) continue;    // repite la voz principal del idioma
             try { if (v.getLocale().getISO3Language().equals(clave)) r.add(v); } catch (RuntimeException e) { /* idioma sin código */ }
         }
-        r.sort(Comparator.comparingInt(VozCelular::region).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
+        if (BuildConfig.DEBUG) for (Voice v : r) android.util.Log.i("Doblador", "disponible: " + v);
+        // «es-US-language» repite la voz principal: solo se deja si no hay otras.
+        List<Voice> propias = new ArrayList<>();
+        for (Voice v : r) if (!v.getName().endsWith("-language")) propias.add(v);
+        if (!propias.isEmpty()) r = propias;
+        r.sort(Comparator.comparingInt((Voice v) -> porDescargar(v) ? 1 : 0).thenComparingInt(VozCelular::region).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
         return r;
+    }
+    static boolean porDescargar(Voice v) {
+        Set<String> f = v.getFeatures();
+        return f != null && f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
     }
     private static int region(Voice v) {
         String p = v.getLocale().getCountry();
@@ -35,7 +41,7 @@ final class VozCelular {
     static boolean aplicar(TextToSpeech tts, String idioma, String guardada) {
         List<Voice> l = lista(tts, idioma);
         for (Voice v : l) if (v.getName().equals(guardada)) return tts.setVoice(v) == TextToSpeech.SUCCESS;
-        for (Voice v : l) if (!v.isNetworkConnectionRequired() && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
+        for (Voice v : l) if (!v.isNetworkConnectionRequired() && !porDescargar(v) && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
         return tts.setLanguage(new Locale(idioma)) >= TextToSpeech.LANG_AVAILABLE;
     }
     private VozCelular() { }
