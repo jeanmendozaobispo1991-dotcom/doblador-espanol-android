@@ -1,6 +1,7 @@
 package pe.doblador.app;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
@@ -14,7 +15,9 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.Voice;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -36,12 +39,21 @@ public class MainActivity extends Activity {
     private boolean ofrecioFlotante, hayTts;
     private TextToSpeech tts;
 
+    @SuppressLint("ClickableViewAccessibility")
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         a = new Ajustes(this);
         setContentView(R.layout.principal);
         clave = findViewById(R.id.clave);
         clave.setText(a.clave());
+        // Al deslizar, se suelta el campo de la clave; si no, la pantalla vuelve sola hacia él.
+        findViewById(R.id.pantalla).setOnTouchListener((v, e) -> {
+            if (e.getAction() == MotionEvent.ACTION_MOVE && clave.hasFocus()) {
+                clave.clearFocus();
+                getSystemService(InputMethodManager.class).hideSoftInputFromWindow(clave.getWindowToken(), 0);
+            }
+            return false;
+        });
         findViewById(R.id.crear).setOnClickListener(v -> abrir(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"))));
         findViewById(R.id.iniciar).setOnClickListener(v -> { if (ServicioDoblaje.activo) ServicioDoblaje.parar(this); else iniciar(); });
         findViewById(R.id.gratis).setOnClickListener(v -> startActivity(new Intent(this, YoutubeActivity.class)));

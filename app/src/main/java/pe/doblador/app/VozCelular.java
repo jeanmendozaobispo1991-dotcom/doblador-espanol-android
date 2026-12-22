@@ -23,12 +23,23 @@ final class VozCelular {
         if (BuildConfig.DEBUG) for (Voice v : r) android.util.Log.i("Doblador", "disponible: " + v);
         // «es-US-language» repite la voz principal: solo se deja si no hay otras.
         List<Voice> propias = new ArrayList<>();
-        for (Voice v : r) if (!v.getName().endsWith("-language")) propias.add(v);
+        for (Voice v : r) {
+            if (v.getName().endsWith("-language")) continue;
+            // Cada voz suele venir dos veces: guardada en el celular (-local) y por internet (-network).
+            int igual = -1;
+            for (int i = 0; i < propias.size(); i++) if (raiz(propias.get(i)).equals(raiz(v))) igual = i;
+            if (igual < 0) propias.add(v);
+            else if (comodidad(v) < comodidad(propias.get(igual))) propias.set(igual, v);
+        }
         if (!propias.isEmpty()) r = propias;
         r.sort(Comparator.comparingInt((Voice v) -> porDescargar(v) ? 1 : 0).thenComparingInt(VozCelular::region).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
         return r;
     }
+    private static String raiz(Voice v) { return v.getName().replaceAll("-(local|network)$", ""); }
+    /** 0: ya está en el celular; 1: usa internet; 2: hay que descargarla. */
+    private static int comodidad(Voice v) { return porDescargar(v) ? 2 : v.isNetworkConnectionRequired() ? 1 : 0; }
     static boolean porDescargar(Voice v) {
+        if (v.isNetworkConnectionRequired()) return false;
         Set<String> f = v.getFeatures();
         return f != null && f.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED);
     }

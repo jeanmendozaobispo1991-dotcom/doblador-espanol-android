@@ -191,7 +191,11 @@ public class YoutubeActivity extends Activity {
         for (int i = 0; i < t.length(); i++) s.append(i > 0 ? "\n" : "").append(t.getString(i).replaceAll("\\s+", " ").trim());
         String[] p = pedir(s.toString(), de, al).split("\n", -1);
         JSONArray r = new JSONArray();
-        if (p.length == t.length()) for (String x : p) r.put(x.trim());
+        if (p.length == t.length()) for (int i = 0; i < p.length; i++) {
+            String o = t.getString(i).trim(), x = p[i].trim();
+            // A veces el traductor devuelve una línea sin traducir: se pide otra vez, sola.
+            r.put(o.length() > 15 && x.equalsIgnoreCase(o) ? pedir(o, "auto", al).trim() : x);
+        }
         else for (int i = 0; i < t.length(); i++) r.put(pedir(t.getString(i), de, al)); // no cuadró: una por una
         return r;
     }
