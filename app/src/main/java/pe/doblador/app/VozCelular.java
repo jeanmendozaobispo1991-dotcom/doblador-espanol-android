@@ -35,7 +35,8 @@ final class VozCelular {
         r.sort(Comparator.comparingInt((Voice v) -> porDescargar(v) ? 1 : 0).thenComparingInt(VozCelular::region).thenComparing(Comparator.comparingInt(Voice::getQuality).reversed()).thenComparing(Voice::getName));
         return r;
     }
-    private static String raiz(Voice v) { return v.getName().replaceAll("-(local|network)$", ""); }
+    /** Nombre que no cambia aunque la voz pase de internet a estar descargada. */
+    static String raiz(Voice v) { return v.getName().replaceAll("-(local|network)$", ""); }
     /** 0: ya está en el celular; 1: usa internet; 2: hay que descargarla. */
     private static int comodidad(Voice v) { return porDescargar(v) ? 2 : v.isNetworkConnectionRequired() ? 1 : 0; }
     static boolean porDescargar(Voice v) {
@@ -51,7 +52,7 @@ final class VozCelular {
     /** Aplica la voz guardada o, si no hay, la mejor. Devuelve false si el celular no tiene voz en ese idioma. */
     static boolean aplicar(TextToSpeech tts, String idioma, String guardada) {
         List<Voice> l = lista(tts, idioma);
-        for (Voice v : l) if (v.getName().equals(guardada)) return tts.setVoice(v) == TextToSpeech.SUCCESS;
+        for (Voice v : l) if (raiz(v).equals(guardada) && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
         for (Voice v : l) if (!v.isNetworkConnectionRequired() && !porDescargar(v) && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
         return tts.setLanguage(new Locale(idioma)) >= TextToSpeech.LANG_AVAILABLE;
     }

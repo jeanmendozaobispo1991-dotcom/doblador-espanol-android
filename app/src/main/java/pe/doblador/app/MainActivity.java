@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
             Voice v = l.get(i);
             String pais = v.getLocale().getDisplayCountry(new Locale("es"));
             nombres[i + 1] = "Voz " + (i + 1) + (pais.isEmpty() ? "" : " · " + pais) + (v.isNetworkConnectionRequired() ? " · usa internet" : "") + (VozCelular.porDescargar(v) ? " · por descargar" : "");
-            claves[i + 1] = v.getName();
+            claves[i + 1] = VozCelular.raiz(v);
         }
         lista(findViewById(R.id.vozGratis), nombres, Arrays.asList(claves).indexOf(a.voz()), i -> {
             if (claves[i].equals(a.voz())) return;
@@ -127,6 +127,7 @@ public class MainActivity extends Activity {
 
     private void probar() {
         if (tts == null || !hayTts || !VozCelular.aplicar(tts, a.idioma(), a.voz())) { estado("Este celular no tiene voz en ese idioma. Descárgala con el enlace de abajo."); return; }
+        if (BuildConfig.DEBUG && tts.getVoice() != null) android.util.Log.i("Doblador", "voz probada: " + tts.getVoice().getName());
         tts.setPitch(a.tono() / 100f);
         tts.speak(a.idioma().equals("es") ? "Hola, así va a sonar el doblaje de tus videos." : "1, 2, 3, 4, 5.", TextToSpeech.QUEUE_FLUSH, null, "prueba");
     }
