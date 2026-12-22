@@ -25,6 +25,7 @@ final class Gemini {
     private final Handler h;
     private final Avisos avisos;
     private final String clave, idioma;
+    private String voz;                          // vacío = imitar a quien habla
     private final ArrayDeque<byte[]> cola = new ArrayDeque<>();
     private final Runnable reconectar = () -> { esperando = false; conectar(); };
     private WebSocket ws, nueva;
@@ -32,7 +33,7 @@ final class Gemini {
     private int intentos, modelo;
     private long ultimo = System.currentTimeMillis();
 
-    Gemini(Handler h, String clave, String idioma, Avisos avisos) { this.h = h; this.clave = clave; this.idioma = idioma; this.avisos = avisos; h.post(this::conectar); }
+    Gemini(Handler h, String clave, String idioma, String voz, Avisos avisos) { this.voz = voz; this.h = h; this.clave = clave; this.idioma = idioma; this.avisos = avisos; h.post(this::conectar); }
 
     void detener() {
         activo = false;
@@ -78,6 +79,8 @@ final class Gemini {
             JSONObject g = new JSONObject()
                 .put("responseModalities", new JSONArray().put("AUDIO"))
                 .put("translationConfig", new JSONObject().put("targetLanguageCode", idioma).put("echoTargetLanguage", false));
+            // El modelo anterior no deja elegir la voz.
+            if (!voz.isEmpty() && modelo == 0) g.put("speechConfig", new JSONObject().put("voiceConfig", new JSONObject().put("prebuiltVoiceConfig", new JSONObject().put("voiceName", voz))));
             return new JSONObject().put("setup", new JSONObject().put("model", "models/" + MODELOS[modelo])
                 .put("outputAudioTranscription", new JSONObject()).put("generationConfig", g)).toString();
         } catch (org.json.JSONException e) { throw new IllegalStateException(e); }
@@ -121,6 +124,7 @@ final class Gemini {
         if (dice(m, "api key|api_key|unauthenticated|permission")) { fatal("Gemini rechazó la clave. Revísala en la aplicación."); return; }
         if (dice(m, "quota|billing|resource_exhausted|credits")) { fatal("Llegaste al límite de uso de Gemini. Espera un rato o usa el modo gratis."); return; }
         if (dice(m, "location|region|country")) { fatal("Gemini no está disponible en tu ubicación."); return; }
+        if (eraNueva && !voz.isEmpty() && dice(m, "voice|speech")) { voz = ""; conectar(); return; } // esa voz ya no existe
         if (eraNueva && dice(m, "not found|not supported") && modelo + 1 < MODELOS.length) { modelo++; conectar(); return; }
         if (ws != null || nueva != null || esperando) return;
         if (System.currentTimeMillis() - ultimo > 30000) { avisos.estado("En pausa"); return; } // vuelve cuando haya sonido

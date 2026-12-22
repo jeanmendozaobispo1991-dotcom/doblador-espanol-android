@@ -12,6 +12,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
@@ -25,12 +27,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
     private static final int PERMISOS = 1, CAPTURA = 2;
     private Ajustes a;
     private EditText clave;
-    private boolean ofrecioFlotante;
+    private boolean ofrecioFlotante, hayTts;
+    private TextToSpeech tts;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -46,11 +50,18 @@ public class MainActivity extends Activity {
         barra(R.id.doblaje, R.id.tDoblaje, "doblaje", "Volumen del doblaje", a.doblaje(), 10);
         interruptor(R.id.bajar, "bajar", a.bajar());
         interruptor(R.id.subtitulos, "subtitulos", a.subtitulos());
+        Spinner g = findViewById(R.id.vozGemini);
+        lista(g, Ajustes.NOMBRES_GEMINI, Arrays.asList(Ajustes.VOCES_GEMINI).indexOf(a.vozGemini()), i -> a.p.edit().putString("vozGemini", Ajustes.VOCES_GEMINI[i]).apply());
+        findViewById(R.id.probar).setOnClickListener(v -> probar());
         Spinner s = findViewById(R.id.idioma);
         s.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, Ajustes.NOMBRES));
         s.setSelection(Math.max(0, Arrays.asList(Ajustes.CODIGOS).indexOf(a.idioma())));
         s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> x, View v, int i, long id) { a.p.edit().putString("idioma", Ajustes.CODIGOS[i]).apply(); }
+            @Override public void onItemSelected(AdapterView<?> x, View v, int i, long id) { 
+                if (Ajustes.CODIGOS[i].equals(a.idioma())) return;
+                a.p.edit().putString("idioma", Ajustes.CODIGOS[i]).putString("voz", "").apply();
+                llenarVoces();
+            }
             @Override public void onNothingSelected(AdapterView<?> x) { }
         });
     }
@@ -64,6 +75,46 @@ public class MainActivity extends Activity {
         ServicioDoblaje.oyente = null;
         guardarClave();
         super.onPause();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();                        // se relee al volver, por si se descargaron voces nuevas
+        tts = new TextToSpeech(this, r -> { hayTts = r == TextToSpeech.SUCCESS; if (tts != null) llenarVoces(); });
+    }
+    @Override protected void onStop() { tts.shutdown(); tts = null; hayTts = false; super.onStop(); }
+
+    private void lista(Spinner s, String[] nombres, int elegida, IntConsumer alElegir) {
+        s.setOnItemSelectedListener(null);
+        s.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, nombres));
+        s.setSelection(Math.max(0, elegida), false);
+        s.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> x, View v, int i, long id) { alElegir.accept(i); }
+            @Override public void onNothingSelected(AdapterView<?> x) { }
+        });
+    }
+
+    private void llenarVoces() {
+        if (tts == null || !hayTts) return;
+        List<Voice> l = VozCelular.lista(tts, a.idioma());
+        String[] nombres = new String[l.size() + 1], claves = new String[l.size() + 1];
+        nombres[0] = l.isEmpty() ? "La del celular" : "Automática";
+        claves[0] = "";
+        for (int i = 0; i < l.size(); i++) {
+            Voice v = l.get(i);
+            String pais = v.getLocale().getDisplayCountry(new Locale("es"));
+            nombres[i + 1] = "Voz " + (i + 1) + (pais.isEmpty() ? "" : " · " + pais) + (v.isNetworkConnectionRequired() ? " · usa internet" : "");
+            claves[i + 1] = v.getName();
+        }
+        lista(findViewById(R.id.vozGratis), nombres, Arrays.asList(claves).indexOf(a.voz()), i -> {
+            if (claves[i].equals(a.voz())) return;
+            a.p.edit().putString("voz", claves[i]).apply();
+            probar();                           // al elegirla, se escucha
+        });
+    }
+
+    private void probar() {
+        if (tts == null || !hayTts || !VozCelular.aplicar(tts, a.idioma(), a.voz())) { estado("Este celular no tiene voz en ese idioma. Descárgala con el enlace de abajo."); return; }
+        tts.speak(a.idioma().equals("es") ? "Hola, así va a sonar el doblaje de tus videos." : "1, 2, 3, 4, 5.", TextToSpeech.QUEUE_FLUSH, null, "prueba");
     }
 
     private void guardarClave() { a.p.edit().putString("clave", clave.getText().toString().trim()).apply(); }

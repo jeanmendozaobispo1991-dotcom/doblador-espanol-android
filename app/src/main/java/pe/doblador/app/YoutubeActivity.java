@@ -23,7 +23,6 @@ import android.widget.TextView;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -131,12 +130,8 @@ public class YoutubeActivity extends Activity {
 
     private void prepararVoz(boolean bien) {
         if (!bien || isDestroyed()) return;
-        // En español se prefiere una voz latina.
-        Locale[] op = idioma.equals("es") ? new Locale[]{new Locale("es", "PE"), new Locale("es", "MX"), new Locale("es", "US"), new Locale("es")} : new Locale[]{Locale.forLanguageTag(idioma)};
-        int mejor = TextToSpeech.LANG_NOT_SUPPORTED;
-        for (Locale l : op) { mejor = tts.isLanguageAvailable(l); if (mejor >= TextToSpeech.LANG_COUNTRY_AVAILABLE) { tts.setLanguage(l); break; } }
-        if (mejor < TextToSpeech.LANG_COUNTRY_AVAILABLE) mejor = tts.setLanguage(Locale.forLanguageTag(idioma));
-        hayVoz = mejor >= TextToSpeech.LANG_AVAILABLE;
+        hayVoz = VozCelular.aplicar(tts, idioma, a.voz());
+        if (hayVoz && tts.getVoice() != null) Log.i("Doblador", "voz elegida: " + tts.getVoice().getName());
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override public void onStart(String id) { desdeFondo("window.__voz&&__voz('start'," + id + ")"); }
             @Override public void onDone(String id) { desdeFondo("window.__voz&&__voz('end'," + id + ")"); }

@@ -96,7 +96,7 @@ public class ServicioDoblaje extends Service {
         hilo = new HandlerThread("red");
         hilo.start();
         red = new Handler(hilo.getLooper());
-        gemini = new Gemini(red, a.clave(), a.idioma(), new Gemini.Avisos() {
+        gemini = new Gemini(red, a.clave(), a.idioma(), a.vozGemini(), new Gemini.Avisos() {
             @Override public void audio(byte[] pcm, int hz) { voz.sonar(pcm, hz); }
             @Override public void texto(String t) { principal.post(() -> mostrar(t)); }
             @Override public void estado(String t) { principal.post(() -> poner(t)); }
