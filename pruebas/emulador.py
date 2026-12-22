@@ -23,6 +23,7 @@ def comprobar(n, ok):
     print('BIEN ' if ok else 'FALLA', n)
     if not ok: fallas.append(n)
 
+sh('settings put global hide_error_dialogs 1'); time.sleep(25)  # el Android virtual tarda en asentarse
 sh('mkdir -p /sdcard'); adb('install', '-r', 'tono.apk'); print(adb('install', '-r', '-g', 'app.apk'))
 sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'appops set {PKG} PROJECT_MEDIA allow'); adb('logcat', '-c')
 sh(f'am start -W -n {PKG}/.MainActivity'); time.sleep(3); foto('1_inicio')
@@ -52,7 +53,8 @@ for i, v in enumerate(['jNQXAC9IVRw']):
     sh(f'am start -W -a android.intent.action.SEND -t text/plain -n {PKG}/.YoutubeActivity --es android.intent.extra.TEXT "https://youtu.be/{v}?si=abc"')
     time.sleep(20); foto(f'4_gratis{i}a'); time.sleep(15); foto(f'4_gratis{i}b')
 log = adb('logcat', '-d'); open('salida/log.txt', 'w').write(log)
-print('\n'.join(l for l in log.splitlines() if re.search(r'I Doblador|W Doblador|DobladorWeb.*dbl|E AndroidRuntime', l))[-9000:])
+print('\n'.join(l for l in log.splitlines() if 'disponible:' not in l and re.search(r'I Doblador|W Doblador|DobladorWeb.*dbl|E AndroidRuntime', l))[-9000:])
+print('Voces:', *sorted(set(re.findall(r'disponible: (.*)', log)))[:12], sep='\nVOZ ')
 comprobar('sin cierres inesperados', f'Process: {PKG}' not in log)
 comprobar('modo gratis empieza a doblar', 'gratis: activo' in log)
 frases = re.findall(r'I Doblador: voz [\d.]+ (.*)', log); print(frases)
