@@ -1,6 +1,6 @@
 name: APK
 on: { push: { branches: [main] }, workflow_dispatch: {}, public: {} }
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   compilar:
     runs-on: ubuntu-latest
@@ -22,6 +22,11 @@ jobs:
         with: { name: doblador-sin-firma, path: final }
       - uses: actions/upload-artifact@v4
         with: { name: prueba, path: prueba }
+      - name: Dejar la APK sin firmar en la rama «apk»
+        run: |
+          cd final && git init -q -b apk && git add -A
+          git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "APK de ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
   probar:
     needs: compilar
     runs-on: ubuntu-latest
@@ -46,3 +51,10 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: capturas, path: salida }
+      - if: always()
+        name: Dejar los resultados en la rama «salida»
+        run: |
+          mkdir r && cp salida/*.png salida/log.txt r/ 2>/dev/null; cp gem.log r/ || true
+          cd r && git init -q -b salida && git add -A
+          git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "Resultados de ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" salida

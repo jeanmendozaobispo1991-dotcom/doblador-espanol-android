@@ -9,7 +9,7 @@ def foto(n):
     with open(f'salida/{n}.png', 'wb') as f: f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
 def nodos():
     for _ in range(4):
-        sh('uiautomator dump /sdcard/v.xml'); x = sh('cat /sdcard/v.xml')
+        sh('uiautomator dump --windows /sdcard/v.xml'); x = sh('cat /sdcard/v.xml')
         if x.startswith('<?xml'): return list(ET.fromstring(x).iter('node'))
         time.sleep(2)
     return []
@@ -46,7 +46,7 @@ for i, v in enumerate(['arj7oStGLkU', 'jNQXAC9IVRw']):
     sh(f'am start -W -a android.intent.action.SEND -t text/plain -n {PKG}/.YoutubeActivity --es android.intent.extra.TEXT "https://youtu.be/{v}?si=abc"')
     time.sleep(25); foto(f'4_gratis{i}a'); time.sleep(15); foto(f'4_gratis{i}b')
 log = adb('logcat', '-d'); open('salida/log.txt', 'w').write(log)
-print('\n'.join(l for l in log.splitlines() if re.search(r'Doblador|AndroidRuntime|FATAL', l))[-6000:])
+print('\n'.join(l for l in log.splitlines() if re.search(r'I Doblador|W Doblador|DobladorWeb.*dbl|E AndroidRuntime', l))[-9000:])
 comprobar('sin cierres inesperados', f'Process: {PKG}' not in log)
 comprobar('modo gratis dobla un video real', 'gratis: activo' in log)
 raise SystemExit(1 if fallas else 0)

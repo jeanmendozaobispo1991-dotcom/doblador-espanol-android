@@ -42,18 +42,55 @@
                     manual.find((p) => b(p.languageCode) === 'en') || manual[0] };
   }
 
-  async function obtener(idioma) {
-    const rep = reproductor();
-    let datos = null;
-    for (let i = 0; i < 20; i++) {
-      datos = rep && rep.getPlayerResponse && rep.getPlayerResponse();
-      if (datos && datos.videoDetails && datos.videoDetails.videoId === new URL(location.href).searchParams.get('v')) break;
-      datos = null;
+  // Saca un objeto JSON de un texto, empezando en la primera llave después de i.
+  function recortar(t, i) {
+    const a = t.indexOf('{', i);
+    let n = 0, enTexto = false;
+    for (let k = a; k >= 0 && k < t.length; k++) {
+      const c = t[k];
+      if (enTexto) { if (c === '\\') k++; else if (c === '"') enTexto = false; }
+      else if (c === '"') enTexto = true;
+      else if (c === '{') n++;
+      else if (c === '}' && --n === 0) return JSON.parse(t.slice(a, k + 1));
+    }
+    return null;
+  }
+  async function desdeHtml(id) {
+    const t = await (await fetch('/watch?v=' + id)).text();
+    const i = t.indexOf('ytInitialPlayerResponse = ');
+    if (i < 0) return null;
+    const j = i + 'ytInitialPlayerResponse = '.length;
+    if (t[j] !== "'") return recortar(t, j);
+    // La versión móvil lo guarda como texto con códigos \xNN.
+    const crudo = t.slice(j + 1, t.indexOf("';", j))
+      .replace(/\\(x([0-9a-f]{2})|u([0-9a-f]{4})|.)/gi, (_, c, x, u) => (x || u ? String.fromCharCode(parseInt(x || u, 16)) : c));
+    return JSON.parse(crudo);
+  }
+  // El reproductor de escritorio entrega los datos; el móvil no siempre, así que hay otros dos caminos.
+  async function datosDe(id) {
+    const sirve = (d) => d && d.videoDetails && d.videoDetails.videoId === id;
+    for (let i = 0; i < 12; i++) {
+      const d = reproductor()?.getPlayerResponse?.();
+      if (sirve(d)) return d;
+      let g = window.ytInitialPlayerResponse;
+      if (typeof g === 'string') try { g = JSON.parse(g); } catch { g = null; }
+      if (sirve(g)) return g;
       await dormir(250);
     }
-    if (!datos) return { error: 'sin-video' };
+    try { const d = await desdeHtml(id); if (sirve(d)) return d; } catch (e) { console.log('dbl html ' + e); }
+    return null;
+  }
+
+  async function obtener(idioma) {
+    const rep = reproductor();
+    const datos = await datosDe(new URL(location.href).searchParams.get('v'));
+    if (!datos) {
+      console.log('dbl sin datos: ' + JSON.stringify({ rep: !!rep, api: typeof rep?.getPlayerResponse, global: typeof window.ytInitialPlayerResponse }));
+      return { error: 'sin-video' };
+    }
     const id = datos.videoDetails.videoId;
     const pistas = datos.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
+    if (!pistas.length) console.log('dbl sin pistas: ' + datos.playabilityStatus?.status + ' ' + (datos.playabilityStatus?.reason || ''));
     if (!pistas.length) return { error: 'sin-subtitulos' };
     const { pista, directa, yaEsta } = elegir(pistas, idioma);
     if (yaEsta) return { error: 'ya-esta' };
@@ -76,6 +113,7 @@
     for (let i = 0; i < 30 && !vistas.has(id); i++) await dormir(200);
     if (vistas.has(id)) json = await bajar(combinar(pista, vistas.get(id)));
     if (boton && encendido() !== antes) boton.click();
+    if (!json) console.log('dbl sin acceso: ' + JSON.stringify({ boton: !!boton, vista: String(vistas.get(id) || ''), cargar: typeof rep?.loadModule, base: pista.baseUrl.slice(0, 400), estado: datos.playabilityStatus?.status }));
     return json ? listo(json) : { error: 'sin-acceso' };
   }
 
