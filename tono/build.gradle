@@ -1,0 +1,7 @@
+// Solo para pruebas: otra aplicación que suena como si fuera YouTube.
+plugins { id "com.android.application" }
+android {
+    namespace "pe.doblador.tono"
+    compileSdk 35
+    defaultConfig { applicationId "pe.doblador.tono"; minSdk 29; targetSdk 34; versionCode 1; versionName "1" }
+}

@@ -1,0 +1,26 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="32dp">
+    <TextView style="@style/Titulo" android:text="Sobre la app de YouTube"/>
+    <TextView style="@style/Ayuda" android:text="Escucha el video y lo dobla en tiempo real, aunque no tenga subtítulos. Necesita una clave de Gemini."/>
+    <EditText android:id="@+id/clave" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:hint="Pega aquí tu clave de Gemini" android:inputType="textPassword" android:importantForAutofill="no"/>
+    <TextView android:id="@+id/crear" style="@style/Ayuda" android:minHeight="48dp" android:gravity="center_vertical" android:textColor="?android:attr/textColorLink" android:text="Crear una clave gratis"/>
+    <Button android:id="@+id/iniciar" style="@style/Principal" android:text="Iniciar doblaje"/>
+    <TextView android:id="@+id/estado" style="@style/Ayuda" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite"/>
+    <TextView style="@style/Titulo" android:text="Gratis, sin clave"/>
+    <TextView style="@style/Ayuda" android:text="Para videos con subtítulos. En YouTube pulsa Compartir y elige «Doblar al español», o ábrelo desde aquí."/>
+    <Button android:id="@+id/gratis" style="@style/Principal" android:text="Abrir YouTube aquí"/>
+    <TextView style="@style/Titulo" android:text="Ajustes"/>
+    <TextView android:id="@+id/tOriginal" style="@style/Rotulo"/>
+    <SeekBar android:id="@+id/original" android:layout_width="match_parent" android:layout_height="48dp" android:max="100"/>
+    <TextView style="@style/Ayuda" android:text="Este volumen es para el modo gratis."/>
+    <Switch android:id="@+id/bajar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Bajar el sonido de YouTube mientras habla la voz"/>
+    <TextView android:id="@+id/tDoblaje" style="@style/Rotulo"/>
+    <SeekBar android:id="@+id/doblaje" android:layout_width="match_parent" android:layout_height="48dp" android:max="100"/>
+    <Switch android:id="@+id/subtitulos" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Mostrar la traducción en pantalla"/>
+    <TextView style="@style/Rotulo" android:text="Doblar al"/>
+    <Spinner android:id="@+id/idioma" android:layout_width="match_parent" android:layout_height="48dp"/>
+    <TextView android:id="@+id/voz" style="@style/Ayuda" android:minHeight="48dp" android:gravity="center_vertical" android:textColor="?android:attr/textColorLink" android:text="Cambiar o descargar la voz del modo gratis"/>
+    <TextView android:id="@+id/uso" style="@style/Ayuda"/>
+    <TextView style="@style/Ayuda" android:layout_marginTop="12dp" android:text="El audio o los subtítulos se envían a Google para traducirlos. En el nivel gratuito de Gemini, Google puede usarlos para mejorar sus productos."/>
+</LinearLayout>
+</ScrollView>

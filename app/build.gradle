@@ -1,0 +1,23 @@
+plugins { id "com.android.application" }
+def servidor = project.findProperty("servidor") ?: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+android {
+    namespace "pe.doblador.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "pe.doblador.app"
+        minSdk 29
+        targetSdk 34
+        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger())
+        versionName "1.0"
+        buildConfigField "String", "SERVIDOR", "\"$servidor\""
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}
+dependencies { implementation "com.squareup.okhttp3:okhttp:4.12.0" }

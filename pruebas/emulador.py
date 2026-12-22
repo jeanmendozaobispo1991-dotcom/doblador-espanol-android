@@ -1,0 +1,52 @@
+"""Prueba la aplicación en un Android virtual: modo Gemini (servidor falso) y modo gratis (YouTube real)."""
+import re, subprocess, time, xml.etree.ElementTree as ET
+PKG = 'pe.doblador.app'
+fallas = []
+def adb(*a):
+    return subprocess.run(['adb', *a], capture_output=True, text=True).stdout
+def sh(c): return adb('shell', c)
+def foto(n):
+    with open(f'salida/{n}.png', 'wb') as f: f.write(subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout)
+def nodos():
+    for _ in range(4):
+        sh('uiautomator dump /sdcard/v.xml'); x = sh('cat /sdcard/v.xml')
+        if x.startswith('<?xml'): return list(ET.fromstring(x).iter('node'))
+        time.sleep(2)
+    return []
+def tocar(texto):
+    for n in nodos():
+        if texto in (n.get('text') or n.get('content-desc') or ''):
+            a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds')))
+            sh(f'input tap {(a+c)//2} {(b+d)//2}'); time.sleep(1.5); return True
+    print('NO ENCONTRÉ', texto, [n.get('text') for n in nodos() if n.get('text')]); return False
+def comprobar(n, ok):
+    print('BIEN ' if ok else 'FALLA', n)
+    if not ok: fallas.append(n)
+
+sh('mkdir -p /sdcard'); adb('install', '-r', 'tono.apk'); print(adb('install', '-r', '-g', 'app.apk'))
+sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'appops set {PKG} PROJECT_MEDIA allow'); adb('logcat', '-c')
+sh(f'am start -W -n {PKG}/.MainActivity'); time.sleep(3); foto('1_inicio')
+tocar('Pega aquí'); sh('input text buena'); sh('input keyevent 4'); time.sleep(1)
+tocar('Iniciar doblaje'); time.sleep(3); foto('2_iniciado')
+sh('am start -W -n pe.doblador.tono/.Tono'); time.sleep(18); foto('3_doblando')
+log = open('gem.log').read(); print(log)
+comprobar('cambia al modelo anterior si el nuevo no existe', 'setup 2' in log and '3.5-live' in log)
+comprobar('escucha a la otra aplicación', any(int(m) > 3000 for m in re.findall(r'audio \d+ \d+ 3200 (\d+)', log)))
+comprobar('se reconecta tras un corte', 'corte 2' in log and 'setup 3' in log)
+comprobar('renueva la conexión cuando Google avisa', 'goaway 3' in log and 'setup 4' in log)
+lc = adb('logcat', '-d')
+comprobar('baja el sonido del video', 'foco -3' in lc or re.search(r'duck', sh('dumpsys audio'), re.I) is not None)
+print([l for l in lc.splitlines() if ' Tono' in l][:6])
+print(sh('dumpsys audio | grep -iE "duck|pe.doblador" | head -20'))
+sh('input keyevent 3'); time.sleep(1)
+comprobar('el botón flotante detiene', tocar('✕')); time.sleep(2)
+comprobar('el servicio terminó', 'ServicioDoblaje' not in sh(f'dumpsys activity services {PKG}'))
+sh('am force-stop pe.doblador.tono')
+for i, v in enumerate(['arj7oStGLkU', 'jNQXAC9IVRw']):
+    sh(f'am start -W -a android.intent.action.SEND -t text/plain -n {PKG}/.YoutubeActivity --es android.intent.extra.TEXT "https://youtu.be/{v}?si=abc"')
+    time.sleep(25); foto(f'4_gratis{i}a'); time.sleep(15); foto(f'4_gratis{i}b')
+log = adb('logcat', '-d'); open('salida/log.txt', 'w').write(log)
+print('\n'.join(l for l in log.splitlines() if re.search(r'Doblador|AndroidRuntime|FATAL', l))[-6000:])
+comprobar('sin cierres inesperados', f'Process: {PKG}' not in log)
+comprobar('modo gratis dobla un video real', 'gratis: activo' in log)
+raise SystemExit(1 if fallas else 0)
