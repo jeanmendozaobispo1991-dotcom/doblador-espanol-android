@@ -29,7 +29,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
   probar:
     needs: compilar
-    strategy: { fail-fast: false, matrix: { vez: [1, 2, 3] } }
+    strategy: { fail-fast: false, matrix: { vez: [1, 2, 3, 4] } }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

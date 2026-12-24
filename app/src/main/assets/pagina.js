@@ -1,9 +1,10 @@
 // Corre dentro de la página de YouTube: consigue los subtítulos a través del propio reproductor.
 (() => {
   const vistas = new Map(); // videoId -> última dirección de subtítulos que pidió YouTube
+  const propias = new Set(); // las que pedimos nosotros no cuentan: no llevan el permiso
   new PerformanceObserver((l) => {
     for (const e of l.getEntries()) {
-      if (!e.name.includes('/api/timedtext')) continue;
+      if (!e.name.includes('/api/timedtext') || propias.has(e.name)) continue;
       const u = new URL(e.name);
       vistas.set(u.searchParams.get('v'), u);
     }
@@ -15,6 +16,7 @@
   async function bajar(url) {
     url.searchParams.set('fmt', 'json3');
     url.searchParams.delete('tlang');
+    propias.add(url.href);
     // Si se corta la red, se intenta otra vez. Una respuesta vacía no se repite: falta el permiso.
     for (let i = 0; i < 4; i++) {
       try {
@@ -120,8 +122,12 @@
       if (boton) boton.click(); else rep.loadModule('captions');
       rep.setOption?.('captions', 'track', { languageCode: pista.languageCode, kind: pista.kind });
     } catch {}
-    for (let i = 0; i < 30 && !vistas.has(id); i++) await dormir(200);
-    if (vistas.has(id)) json = await bajar(combinar(pista, vistas.get(id)));
+    let probada = null;
+    for (let i = 0; i < 35 && !json; i++) {
+      const v = vistas.get(id);
+      if (v && v !== probada) { probada = v; json = await bajar(combinar(pista, v)); }
+      if (!json) await dormir(200);
+    }
     if (boton && encendido() !== antes) boton.click();
     if (!json) console.log('dbl sin acceso: ' + JSON.stringify({ boton: !!boton, vista: String(vistas.get(id) || ''), cargar: typeof rep?.loadModule, base: pista.baseUrl.slice(0, 400), estado: datos.playabilityStatus?.status }));
     return json ? listo(json) : { error: 'sin-acceso' };
