@@ -13,6 +13,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioManager;
 import android.media.AudioPlaybackCaptureConfiguration;
+import android.media.AudioPlaybackConfiguration;
 import android.media.AudioRecord;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
@@ -23,6 +24,9 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.widget.Toast;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /** Escucha el audio del celular, lo manda a Gemini y reproduce el doblaje. */
 public class ServicioDoblaje extends Service {
@@ -93,6 +97,7 @@ public class ServicioDoblaje extends Service {
 
         voz = new Voz(getSystemService(AudioManager.class), a);
         voz.start();
+        getSystemService(AudioManager.class).registerAudioPlaybackCallback(cambios, principal);
         hilo = new HandlerThread("red");
         hilo.start();
         red = new Handler(hilo.getLooper());
@@ -107,6 +112,20 @@ public class ServicioDoblaje extends Service {
         Gemini g = gemini;
         new Thread(() -> escuchar(rec, g), "captura").start();
     }
+
+    /** Cada video usa un reproductor nuevo; una pausa conserva el mismo. */
+    private final AudioManager.AudioPlaybackCallback cambios = new AudioManager.AudioPlaybackCallback() {
+        private final Set<Integer> conocidos = new HashSet<>();
+        @Override public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> l) {
+            boolean nuevo = false, habia = !conocidos.isEmpty();
+            for (AudioPlaybackConfiguration c : l) if (c.getAudioAttributes().getUsage() == AudioAttributes.USAGE_MEDIA) nuevo |= conocidos.add(c.hashCode());
+            if (!nuevo || !habia || !activo || !a.cortar()) return;
+            if (BuildConfig.DEBUG) Log.i("Doblador", "otro video");
+            voz.cortar();
+            texto = "";
+            flotante.subtitulo("");
+        }
+    };
 
     private void escuchar(AudioRecord rec, Gemini g) {
         short[] m = new short[1600];            // 100 ms
@@ -149,6 +168,7 @@ public class ServicioDoblaje extends Service {
             activo = false;
             oyendo = false;
             if (gemini != null) { Gemini g = gemini; red.post(g::detener); hilo.quitSafely(); }
+            getSystemService(AudioManager.class).unregisterAudioPlaybackCallback(cambios);
             if (voz != null) voz.detener();
             if (flotante != null) flotante.quitar();
             if (captura != null) captura.stop();

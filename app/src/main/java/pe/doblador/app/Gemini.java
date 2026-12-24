@@ -95,7 +95,7 @@ final class Gemini {
             ws = s; nueva = null;
             while (!cola.isEmpty()) mandar(cola.poll());
             if (vieja != null) h.postDelayed(() -> vieja.close(1000, null), 4000); // deja terminar la última frase
-            avisos.estado("Doblando");
+            avisos.estado(modelo == 0 ? "Doblando" : "Doblando (lento)");  // el modelo anterior tarda más
         }
         // Google avisa antes de cortar: se abre la conexión nueva sin soltar la actual.
         if (d.has("goAway") && s == ws && nueva == null) conectar();

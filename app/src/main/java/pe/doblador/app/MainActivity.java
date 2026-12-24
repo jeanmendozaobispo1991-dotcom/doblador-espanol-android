@@ -62,6 +62,7 @@ public class MainActivity extends Activity {
         barra(R.id.doblaje, R.id.tDoblaje, "doblaje", "Volumen del doblaje", a.doblaje(), 10);
         barra(R.id.tono, R.id.tTono, "tono", "Tono (menos es más grave)", a.tono(), 60);
         interruptor(R.id.bajar, "bajar", a.bajar());
+        interruptor(R.id.cortar, "cortar", a.cortar());
         interruptor(R.id.subtitulos, "subtitulos", a.subtitulos());
         Spinner g = findViewById(R.id.vozGemini);
         lista(g, Ajustes.NOMBRES_GEMINI, Arrays.asList(Ajustes.VOCES_GEMINI).indexOf(a.vozGemini()), i -> a.p.edit().putString("vozGemini", Ajustes.VOCES_GEMINI[i]).apply());

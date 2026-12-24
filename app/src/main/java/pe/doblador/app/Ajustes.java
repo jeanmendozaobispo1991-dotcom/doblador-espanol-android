@@ -27,6 +27,7 @@ final class Ajustes {
     int original() { return p.getInt("original", 15); }
     int doblaje() { return p.getInt("doblaje", 100); }
     boolean bajar() { return p.getBoolean("bajar", true); }
+    boolean cortar() { return p.getBoolean("cortar", true); }
     boolean subtitulos() { return p.getBoolean("subtitulos", true); }
 
     private static String mes() { return new SimpleDateFormat("yyyy-MM", Locale.US).format(new Date()); }

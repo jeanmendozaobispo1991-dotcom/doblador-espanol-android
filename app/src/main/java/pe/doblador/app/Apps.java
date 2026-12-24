@@ -28,7 +28,7 @@ final class Apps {
     static final String NINGUNA = "";
     // Las de video van primero; TikTok tiene dos nombres según el país.
     private static final List<String> PRIMERO = Arrays.asList("com.google.android.youtube", "com.zhiliaoapp.musically", "com.ss.android.ugc.trill",
-        "com.instagram.android", "com.facebook.katana", "com.twitter.android", "tv.twitch.android.app", "com.android.chrome");
+        "com.zhiliaoapp.musically.go", "com.instagram.android", "com.instagram.lite", "com.facebook.katana", "com.facebook.lite", "com.twitter.android", "tv.twitch.android.app", "com.android.chrome");
 
     private static final class App {
         final String paquete, nombre;

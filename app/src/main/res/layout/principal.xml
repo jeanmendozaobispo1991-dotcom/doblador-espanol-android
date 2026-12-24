@@ -16,6 +16,7 @@
     <Switch android:id="@+id/bajar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Bajar el sonido del video mientras habla la voz"/>
     <TextView android:id="@+id/tDoblaje" style="@style/Rotulo"/>
     <SeekBar android:id="@+id/doblaje" android:layout_width="match_parent" android:layout_height="48dp" android:max="100"/>
+    <Switch android:id="@+id/cortar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Cortar la voz al pasar a otro video"/>
     <Switch android:id="@+id/subtitulos" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Mostrar la traducción en pantalla"/>
     <TextView style="@style/Rotulo" android:text="Doblar al"/>
     <Spinner android:id="@+id/idioma" android:layout_width="match_parent" android:layout_height="48dp"/>
