@@ -1,0 +1,24 @@
+conn 1 key=buena
+setup 1 {"model":"models/gemini-4-live-translate","outputAudioTranscription":{},"generationConfig":{"responseModalities":["AUDIO"],"translationConfig":{"targetLanguageCode":"es","echoTargetLanguage":false},"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"Kore"}}}}}
+close 1 0
+conn 2 key=buena
+setup 2 {"model":"models/gemini-3.5-live-translate-preview","outputAudioTranscription":{},"generationConfig":{"responseModalities":["AUDIO"],"translationConfig":{"targetLanguageCode":"es","echoTargetLanguage":false}}}
+audio 2 1 3200 20000
+corte 2
+close 2 30
+conn 3 key=buena
+setup 3 {"model":"models/gemini-3.5-live-translate-preview","outputAudioTranscription":{},"generationConfig":{"responseModalities":["AUDIO"],"translationConfig":{"targetLanguageCode":"es","echoTargetLanguage":false}}}
+audio 3 1 3200 20000
+goaway 3
+conn 4 key=buena
+setup 4 {"model":"models/gemini-3.5-live-translate-preview","outputAudioTranscription":{},"generationConfig":{"responseModalities":["AUDIO"],"translationConfig":{"targetLanguageCode":"es","echoTargetLanguage":false}}}
+audio 4 1 3200 20000
+close 3 31
+audio 4 50 3200 20000
+audio 4 100 3200 20000
+audio 4 150 3200 20000
+audio 4 200 3200 20000
+audio 4 250 3200 0
+audio 4 300 3200 20000
+audio 4 350 3200 20000
+close 4 375
