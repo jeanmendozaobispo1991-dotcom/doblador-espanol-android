@@ -30,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.function.IntConsumer;
 
 public class MainActivity extends Activity {
@@ -64,11 +63,6 @@ public class MainActivity extends Activity {
         barra(R.id.tono, R.id.tTono, "tono", "Tono (menos es más grave)", a.tono(), 60);
         interruptor(R.id.bajar, "bajar", a.bajar());
         interruptor(R.id.subtitulos, "subtitulos", a.subtitulos());
-        Map<String, String> apps = Apps.lista(getPackageManager(), getPackageName());
-        String[] paquetes = apps.keySet().toArray(new String[0]);
-        int cual = Arrays.asList(paquetes).indexOf(a.app());
-        if (cual < 0) cual = Arrays.asList(paquetes).indexOf(Apps.NINGUNA);
-        lista(findViewById(R.id.app), apps.values().toArray(new String[0]), cual, i -> a.p.edit().putString("app", paquetes[i]).apply());
         Spinner g = findViewById(R.id.vozGemini);
         lista(g, Ajustes.NOMBRES_GEMINI, Arrays.asList(Ajustes.VOCES_GEMINI).indexOf(a.vozGemini()), i -> a.p.edit().putString("vozGemini", Ajustes.VOCES_GEMINI[i]).apply());
         findViewById(R.id.probar).setOnClickListener(v -> probar());
@@ -191,6 +185,10 @@ public class MainActivity extends Activity {
                 .show();
             return;
         }
+        Apps.elegir(this, a.app(), paquete -> { a.p.edit().putString("app", paquete).apply(); capturar(); });
+    }
+
+    private void capturar() {
         MediaProjectionManager m = getSystemService(MediaProjectionManager.class);
         // En Android 14+ se pide la pantalla completa: si se eligiera una sola app, no se oiría YouTube.
         startActivityForResult(Build.VERSION.SDK_INT >= 34 ? m.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay()) : m.createScreenCaptureIntent(), CAPTURA);

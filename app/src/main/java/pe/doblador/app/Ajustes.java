@@ -22,7 +22,7 @@ final class Ajustes {
     String idioma() { return p.getString("idioma", "es"); }
     String vozGemini() { return p.getString("vozGemini", ""); }
     String voz() { return p.getString("voz", ""); }          // vacío = automática
-    String app() { return p.getString("app", Apps.YOUTUBE); }
+    String app() { return p.getString("app", ""); }
     int tono() { return p.getInt("tono", 100); }
     int original() { return p.getInt("original", 15); }
     int doblaje() { return p.getInt("doblaje", 100); }
