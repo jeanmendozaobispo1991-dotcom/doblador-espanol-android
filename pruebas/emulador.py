@@ -29,11 +29,22 @@ sh(f'appops set {PKG} SYSTEM_ALERT_WINDOW allow'); sh(f'appops set {PKG} PROJECT
 sh(f'am start -W -n {PKG}/.MainActivity'); time.sleep(3); foto('1_inicio')
 tocar('Pega aquí'); sh('input text buena'); sh('input keyevent 4'); time.sleep(1)
 abajo = lambda: (sh('input swipe 500 1900 500 300 300'), time.sleep(1.5))
-abajo(); foto('1b_voces'); tocar('Imitar la voz'); foto('1c_gemini'); tocar('Kore')
+def elegir_app():
+    """Abre la lista que está debajo del rótulo y elige la aplicación de prueba."""
+    for n in nodos():
+        if n.get('resource-id', '').endswith(':id/app'):
+            a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds'))); sh(f'input tap {(a+c)//2} {(b+d)//2}'); time.sleep(1.5)
+    foto('1a_apps')
+    for _ in range(6):
+        if any(n.get('text') == 'Tono' for n in nodos()): return tocar('Tono')
+        sh('input swipe 500 1500 500 1000 400'); time.sleep(1)
+    return False
+comprobar('se puede elegir otra app', elegir_app()); foto('1a2_elegida')
+abajo(); abajo(); foto('1b_voces'); tocar('Imitar la voz'); foto('1c_gemini'); tocar('Kore')
 comprobar('muestra varias voces del celular', tocar('Automática')); foto('1d_lista'); comprobar('se puede elegir otra voz', tocar('Voz 2')); time.sleep(4); foto('1e_elegida')
 sh('input swipe 500 500 500 2000 300'); sh('input swipe 500 500 500 2000 300'); time.sleep(1)
 tocar('Iniciar doblaje'); time.sleep(3); foto('2_iniciado')
-sh('am start -W -n pe.doblador.tono/.Tono'); time.sleep(18); foto('3_doblando')
+comprobar('abre la app elegida', 'pe.doblador.tono' in sh('dumpsys activity activities | grep -i resumedactivity')); time.sleep(18); foto('3_doblando')
 log = open('gem.log').read(); print(log)
 comprobar('cambia al modelo anterior si el nuevo no existe', 'setup 2' in log and '3.5-live' in log)
 linea = lambda n: next((l for l in log.splitlines() if l.startswith(f'setup {n} ')), '')

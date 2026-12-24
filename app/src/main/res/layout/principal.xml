@@ -1,25 +1,27 @@
 <ScrollView android:id="@+id/pantalla" xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true">
 <LinearLayout android:focusable="true" android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="32dp">
-    <TextView style="@style/Titulo" android:text="Sobre la app de YouTube"/>
-    <TextView style="@style/Ayuda" android:text="Escucha el video y lo dobla en tiempo real, aunque no tenga subtítulos. Necesita una clave de Gemini."/>
+    <TextView style="@style/Titulo" android:text="YouTube, TikTok, Instagram y más"/>
+    <TextView style="@style/Ayuda" android:text="Escucha la app que elijas y la dobla en tiempo real, aunque el video no tenga subtítulos. Necesita una clave de Gemini."/>
     <EditText android:id="@+id/clave" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="8dp" android:hint="Pega aquí tu clave de Gemini" android:inputType="textPassword" android:importantForAutofill="no"/>
     <TextView android:id="@+id/crear" style="@style/Ayuda" android:minHeight="48dp" android:gravity="center_vertical" android:textColor="?android:attr/textColorLink" android:text="Crear una clave gratis"/>
+    <TextView style="@style/Rotulo" android:layout_marginTop="4dp" android:text="App que se abrirá al iniciar"/>
+    <Spinner android:id="@+id/app" android:layout_width="match_parent" android:layout_height="48dp"/>
     <Button android:id="@+id/iniciar" style="@style/Principal" android:text="Iniciar doblaje"/>
     <TextView android:id="@+id/estado" style="@style/Ayuda" android:layout_marginTop="8dp" android:accessibilityLiveRegion="polite"/>
-    <TextView style="@style/Titulo" android:text="Gratis, sin clave"/>
+    <TextView style="@style/Titulo" android:text="YouTube gratis, sin clave"/>
     <TextView style="@style/Ayuda" android:text="Para videos con subtítulos. En YouTube pulsa Compartir y elige «Doblar al español», o ábrelo desde aquí."/>
     <Button android:id="@+id/gratis" style="@style/Principal" android:text="Abrir YouTube aquí"/>
     <TextView style="@style/Titulo" android:text="Ajustes"/>
     <TextView android:id="@+id/tOriginal" style="@style/Rotulo"/>
     <SeekBar android:id="@+id/original" android:layout_width="match_parent" android:layout_height="48dp" android:max="100"/>
     <TextView style="@style/Ayuda" android:text="Este volumen es para el modo gratis."/>
-    <Switch android:id="@+id/bajar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Bajar el sonido de YouTube mientras habla la voz"/>
+    <Switch android:id="@+id/bajar" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Bajar el sonido del video mientras habla la voz"/>
     <TextView android:id="@+id/tDoblaje" style="@style/Rotulo"/>
     <SeekBar android:id="@+id/doblaje" android:layout_width="match_parent" android:layout_height="48dp" android:max="100"/>
     <Switch android:id="@+id/subtitulos" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="Mostrar la traducción en pantalla"/>
     <TextView style="@style/Rotulo" android:text="Doblar al"/>
     <Spinner android:id="@+id/idioma" android:layout_width="match_parent" android:layout_height="48dp"/>
-    <TextView style="@style/Rotulo" android:text="Voz sobre la app de YouTube (con clave)"/>
+    <TextView style="@style/Rotulo" android:text="Voz del modo con clave"/>
     <Spinner android:id="@+id/vozGemini" android:layout_width="match_parent" android:layout_height="48dp"/>
     <TextView style="@style/Rotulo" android:text="Voz del modo gratis"/>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
