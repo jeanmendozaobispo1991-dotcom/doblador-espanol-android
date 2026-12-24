@@ -56,7 +56,7 @@ comprobar('pide la voz elegida a Gemini', 'Kore' in linea(1) and 'Kore' not in l
 comprobar('escucha a la otra aplicación', any(int(m) > 3000 for m in re.findall(r'audio \d+ \d+ 3200 (\d+)', log)))
 comprobar('se reconecta tras un corte', 'corte 2' in log and 'setup 3' in log)
 comprobar('renueva la conexión cuando Google avisa', 'goaway 3' in log and 'setup 4' in log)
-lc = adb('logcat', '-d')
+time.sleep(12); lc = adb('logcat', '-d')
 comprobar('acelera cuando se atrasa y vuelve a la normalidad', 'velocidad 1.4' in lc and lc.rfind('velocidad 1.0') > lc.find('velocidad 1.4'))
 comprobar('no corta la voz sin motivo', 'Doblador: otro video' not in lc)
 sh('am start -S -W -n pe.doblador.tono/.Tono'); time.sleep(4)

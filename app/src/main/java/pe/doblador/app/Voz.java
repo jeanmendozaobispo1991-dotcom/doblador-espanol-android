@@ -73,7 +73,7 @@ final class Voz extends Thread {
                 t.setVolume(a.doblaje() / 100f);
                 // Cuanto más atrasada va, más rápido habla, sin cambiar el tono.
                 float atraso = (pendientes + b.length) / (hz * 2f);
-                float quiero = atraso > 4 ? 1.4f : atraso > 2 ? 1.25f : atraso > 1.2f ? 1.15f : atraso < 0.6f ? 1f : vel;
+                float quiero = atraso > 3 ? 1.4f : atraso > 1.5f ? 1.25f : atraso > 0.9f ? 1.15f : atraso < 0.4f ? 1f : vel;
                 if (quiero != vel) {
                     vel = quiero;
                     t.setPlaybackParams(new PlaybackParams().setSpeed(vel).setPitch(1f));
