@@ -48,7 +48,7 @@ def elegir_app():
     return False
 comprobar('se elige la app en la ventana', elegir_app()); time.sleep(3); foto('2_iniciado')
 comprobar('abre la app elegida', 'pe.doblador.tono' in sh('dumpsys activity activities | grep -i resumedactivity')); time.sleep(18); foto('3_doblando')
-if not os.path.exists('gem.log'): raise SystemExit('FALLA la app no se conectó')
+if not os.path.exists('gem.log'): foto('falla'); print('\n'.join('CIERRE ' + l for l in adb('logcat', '-d').splitlines() if 'pe.doblador' in l and 'uiautomator' not in l and 'Accessib' not in l)[-5000:]); raise SystemExit('FALLA la app no se conectó')
 log = open('gem.log').read(); print(log)
 comprobar('cambia al modelo anterior si el nuevo no existe', 'setup 2' in log and '3.5-live' in log)
 linea = lambda n: next((l for l in log.splitlines() if l.startswith(f'setup {n} ')), '')

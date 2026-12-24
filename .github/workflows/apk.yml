@@ -29,6 +29,7 @@ jobs:
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk
   probar:
     needs: compilar
+    strategy: { fail-fast: false, matrix: { vez: [1, 2, 3] } }
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -51,11 +52,11 @@ jobs:
           script: python3 pruebas/emulador.py
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: capturas, path: salida }
+        with: { name: "capturas-${{ matrix.vez }}", path: salida }
       - if: always()
         name: Dejar los resultados en la rama «salida»
         run: |
           mkdir r && cp salida/*.png salida/log.txt r/ || true; cp gem.log r/ || true
-          cd r && git init -q -b salida && git add -A
+          cd r && git init -q -b salida${{ matrix.vez }} && git add -A
           git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "Resultados de ${{ github.run_id }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" salida
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" salida${{ matrix.vez }}

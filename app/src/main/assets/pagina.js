@@ -15,11 +15,16 @@
   async function bajar(url) {
     url.searchParams.set('fmt', 'json3');
     url.searchParams.delete('tlang');
-    try {
-      const r = await fetch(url.href);
-      const j = r.ok ? JSON.parse(await r.text()) : null;
-      return j && j.events && j.events.length ? j : null;
-    } catch { return null; }
+    // Si se corta la red, se intenta otra vez. Una respuesta vacía no se repite: falta el permiso.
+    for (let i = 0; i < 4; i++) {
+      try {
+        const r = await fetch(url.href);
+        const t = r.ok ? await r.text() : '';
+        const j = t ? JSON.parse(t) : null;
+        return j && j.events && j.events.length ? j : null;
+      } catch (e) { console.log('dbl reintento: ' + e); await dormir(500 * (i + 1)); }
+    }
+    return null;
   }
 
   function combinar(pista, vista) {
