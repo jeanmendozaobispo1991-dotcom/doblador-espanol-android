@@ -55,7 +55,7 @@ jobs:
       - if: always()
         name: Dejar los resultados en la rama «salida»
         run: |
-          mkdir r && cp salida/*.png salida/log.txt r/ 2>/dev/null; cp gem.log r/ || true
+          mkdir r && cp salida/*.png salida/log.txt r/ || true; cp gem.log r/ || true
           cd r && git init -q -b salida && git add -A
           git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "Resultados de ${{ github.run_id }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" salida

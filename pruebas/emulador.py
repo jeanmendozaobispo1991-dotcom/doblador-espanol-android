@@ -1,7 +1,12 @@
 """Prueba la aplicación en un Android virtual: modo Gemini (servidor falso) y modo gratis (página falsa, traductor y voz reales)."""
-import re, subprocess, time, xml.etree.ElementTree as ET
+import atexit, os, re, subprocess, time, xml.etree.ElementTree as ET
 PKG = 'pe.doblador.app'
 fallas = []
+def guardar_registro():
+    x = adb('logcat', '-d'); open('salida/log.txt', 'w').write(x)
+    i = x.find('FATAL EXCEPTION')
+    if i >= 0: print('CIERRE', x[i:i+2500].replace('\n', '\nCIERRE '))
+atexit.register(guardar_registro)
 def adb(*a):
     return subprocess.run(['adb', *a], capture_output=True, text=True).stdout
 def sh(c): return adb('shell', c)
@@ -35,11 +40,15 @@ sh('input swipe 500 500 500 2000 300'); sh('input swipe 500 500 500 2000 300'); 
 tocar('Iniciar doblaje'); foto('1f_apps')
 def elegir_app():
     for _ in range(8):
-        if any(n.get('text') == 'Tono' for n in nodos()): return tocar('Tono')
+        for n in nodos():
+            if n.get('text') == 'Tono' and n.get('package') == PKG:    # en nuestra ventana, no en el menú de Android
+                a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds'))); sh(f'input tap {(a+c)//2} {(b+d)//2}'); time.sleep(2); return True
+        if not any(n.get('package') == PKG for n in nodos()): print('FALLA la app ya no está en pantalla'); return False
         sh('input swipe 500 1500 500 1000 400'); time.sleep(1)
     return False
 comprobar('se elige la app en la ventana', elegir_app()); time.sleep(3); foto('2_iniciado')
 comprobar('abre la app elegida', 'pe.doblador.tono' in sh('dumpsys activity activities | grep -i resumedactivity')); time.sleep(18); foto('3_doblando')
+if not os.path.exists('gem.log'): raise SystemExit('FALLA la app no se conectó')
 log = open('gem.log').read(); print(log)
 comprobar('cambia al modelo anterior si el nuevo no existe', 'setup 2' in log and '3.5-live' in log)
 linea = lambda n: next((l for l in log.splitlines() if l.startswith(f'setup {n} ')), '')
