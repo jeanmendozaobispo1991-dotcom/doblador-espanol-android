@@ -112,7 +112,7 @@ final class Lector {
         String v = voz.substring(GEMINI.length()), k = clave, id = v + "\n" + t;
         return audios.computeIfAbsent(id, x -> red.submit(() -> {
             try {
-                File f = File.createTempFile("p", ".wav", carpeta);
+                File f = File.createTempFile("parte", ".wav", carpeta);
                 Files.write(f.toPath(), GeminiVoz.leer(k, v, t));
                 return f;
             } catch (IOException | InterruptedException | RuntimeException e) { audios.remove(id); throw e; }
@@ -195,7 +195,7 @@ final class Lector {
             avance.parte(i + 1, l.size());
             String s = t.substring(l.get(i)[0], l.get(i)[1]);
             if (g) { r.add(esperar(pedir(s))); continue; }
-            File f = File.createTempFile("g", ".wav", carpeta);
+            File f = File.createTempFile("grabar", ".wav", carpeta);
             String id = "g" + f.getName();
             CountDownLatch c = new CountDownLatch(1);
             escrituras.put(id, c);

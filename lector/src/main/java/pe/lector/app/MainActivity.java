@@ -70,6 +70,7 @@ public class MainActivity extends Activity implements Lector.Avisos {
             @Override public void onTextChanged(CharSequence s, int a, int c, int d) { }
             @Override public void afterTextChanged(Editable e) {
                 if (propio) return;
+                if (!guardando) decir("");
                 anterior = null;
                 lector.detener();
                 pintar();
