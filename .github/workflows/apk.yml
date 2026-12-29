@@ -1,5 +1,5 @@
 name: APK
-on: { push: { branches: [main] }, workflow_dispatch: {}, public: {} }
+on: { push: { branches: [main], paths-ignore: ["lector/**", "pruebas/lector.py", "pruebas/tts_falso.js", ".github/workflows/lector.yml", "settings.gradle", "README.md"] }, workflow_dispatch: {}, public: {} }
 permissions: { contents: write }
 jobs:
   compilar:

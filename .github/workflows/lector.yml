@@ -1,0 +1,61 @@
+name: Lector
+on: { push: { branches: [main], paths: ["lector/**", "pruebas/lector.py", "pruebas/tts_falso.js", ".github/workflows/lector.yml"] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.10.2" }
+      - name: Compilar la versión final
+        run: |
+          gradle --no-daemon :lector:assembleRelease
+          mkdir final && cp lector/build/outputs/apk/release/lector-release-unsigned.apk final/lector-sin-firma.apk
+      - name: Compilar la versión de prueba
+        run: |
+          gradle --no-daemon -Pgemini=http://10.0.2.2:8767/ :lector:assembleDebug
+          mkdir prueba && cp lector/build/outputs/apk/debug/lector-debug.apk prueba/app.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: lector-sin-firma, path: final }
+      - uses: actions/upload-artifact@v4
+        with: { name: prueba, path: prueba }
+      - name: Dejar la APK sin firmar en la rama «apk-lector»
+        run: |
+          cd final && git init -q -b apk-lector && git add -A
+          git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "APK de ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" apk-lector
+  probar:
+    needs: compilar
+    strategy: { fail-fast: false, matrix: { vez: [1, 2] } }
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: prueba }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          mkdir salida
+          nohup node pruebas/tts_falso.js > yt.log 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -noaudio
+          script: python3 pruebas/lector.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "capturas-${{ matrix.vez }}", path: salida }
+      - if: always()
+        name: Dejar los resultados en la rama «salida»
+        run: |
+          mkdir r && cp salida/* r/ || true; cp tts.log r/ || true
+          cd r && git init -q -b lector-salida${{ matrix.vez }} && git add -A
+          git -c user.name=pruebas -c user.email=pruebas@localhost commit -qm "Resultados de ${{ github.run_id }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" lector-salida${{ matrix.vez }}

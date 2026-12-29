@@ -1,0 +1,13 @@
+<resources>
+    <color name="acento">#0B6E5B</color>
+    <color name="sobre_acento">#FFFFFF</color>
+    <color name="resalte">#FFD873</color>
+    <color name="panel">#EEF3F1</color>
+    <bool name="claro">true</bool>
+    <style name="Tema" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item><item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">@color/acento</item><item name="android:windowLightStatusBar">@bool/claro</item>
+    </style>
+    <style name="Enlace"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">48dp</item><item name="android:gravity">center</item><item name="android:paddingHorizontal">12dp</item><item name="android:textSize">15sp</item><item name="android:textColor">@color/acento</item><item name="android:background">?android:attr/selectableItemBackground</item></style>
+    <style name="Rotulo"><item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item><item name="android:textSize">14sp</item><item name="android:textColor">?android:attr/textColorPrimary</item></style>
+</resources>
