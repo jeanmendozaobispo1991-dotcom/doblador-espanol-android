@@ -9,6 +9,8 @@
         <LinearLayout android:id="@+id/ajustes" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
             <TextView style="@style/Rotulo" android:text="Voz"/>
             <Spinner android:id="@+id/voz" android:layout_width="match_parent" android:layout_height="48dp"/>
+            <TextView android:id="@+id/tVolumen" style="@style/Rotulo"/>
+            <SeekBar android:id="@+id/volumen" android:layout_width="match_parent" android:layout_height="44dp"/>
             <TextView android:id="@+id/tVelocidad" style="@style/Rotulo"/>
             <SeekBar android:id="@+id/velocidad" android:layout_width="match_parent" android:layout_height="44dp"/>
             <TextView android:id="@+id/tTono" style="@style/Rotulo"/>

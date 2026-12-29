@@ -80,8 +80,9 @@ public class MainActivity extends Activity implements Lector.Avisos {
         otro.setOnClickListener(v -> { if (lector.estado() == Lector.Estado.LIBRE) guardar(); else lector.detener(); });
         findViewById(R.id.pegar).setOnClickListener(v -> pegar());
         borrar.setOnClickListener(v -> { if (anterior != null) { String x = anterior; cambiar(x); anterior = null; pintar(); } else cambiar(""); });
-        barra(R.id.velocidad, R.id.tVelocidad, "velocidad", "Velocidad", 50, 250, v -> lector.velocidad = v / 100f);
-        barra(R.id.tono, R.id.tTono, "tono", "Tono", 60, 150, v -> lector.tono = v / 100f);
+        barra(R.id.volumen, R.id.tVolumen, "volumen", "Volumen", 50, 300, 200, v -> lector.volumen(v / 100f));
+        barra(R.id.velocidad, R.id.tVelocidad, "velocidad", "Velocidad", 50, 250, 100, v -> lector.velocidad = v / 100f);
+        barra(R.id.tono, R.id.tTono, "tono", "Tono", 60, 150, 100, v -> lector.tono = v / 100f);
         // Con el teclado abierto se esconden los ajustes, para dejar lugar al texto.
         View raiz = findViewById(R.id.raiz);
         raiz.addOnLayoutChangeListener((v, l, t, r, bo, ol, ot, or, ob) -> {
@@ -231,10 +232,10 @@ public class MainActivity extends Activity implements Lector.Avisos {
     }
     private void decir(String t) { estado.setText(t); estado.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE); }
 
-    private void barra(int id, int idTexto, String nombre, String rotulo, int min, int max, IntConsumer poner) {
+    private void barra(int id, int idTexto, String nombre, String rotulo, int min, int max, int normal, IntConsumer poner) {
         SeekBar s = findViewById(id);
         TextView t = findViewById(idTexto);
-        int v = p.getInt(nombre, 100);
+        int v = p.getInt(nombre, normal);
         s.setMin(min);
         s.setMax(max);
         s.setProgress(v);
@@ -249,7 +250,7 @@ public class MainActivity extends Activity implements Lector.Avisos {
                 p.edit().putInt(nombre, k).apply();
             }
             @Override public void onStartTrackingTouch(SeekBar x) { }
-            @Override public void onStopTrackingTouch(SeekBar x) { lector.ajustar(false); }
+            @Override public void onStopTrackingTouch(SeekBar x) { if (id != R.id.volumen) lector.ajustar(false); }
         });
     }
 
@@ -272,7 +273,7 @@ public class MainActivity extends Activity implements Lector.Avisos {
                 c.put(MediaStore.Audio.Media.IS_PENDING, 1);
                 u = getContentResolver().insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c);
                 if (u == null) throw new IOException("sin destino");
-                try (ParcelFileDescriptor d = getContentResolver().openFileDescriptor(u, "rw")) { Audio.unir(partes, d.getFileDescriptor()); }
+                try (ParcelFileDescriptor d = getContentResolver().openFileDescriptor(u, "rw")) { Audio.unir(partes, d.getFileDescriptor(), lector.volumen()); }
                 c.clear();
                 c.put(MediaStore.Audio.Media.IS_PENDING, 0);
                 getContentResolver().update(u, c, null, null);

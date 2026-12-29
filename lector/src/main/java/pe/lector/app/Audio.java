@@ -42,7 +42,15 @@ final class Audio {
         return p;
     }
 
-    static void unir(List<File> partes, FileDescriptor destino) throws IOException {
+    /** Sube el volumen y redondea los picos, para que no suene roto. */
+    static short reforzar(short x, float ganancia) {
+        if (ganancia == 1) return x;
+        float y = x / 32768f * ganancia, a = Math.abs(y);
+        if (a > 0.7f) y = Math.signum(y) * (0.7f + 0.29f * (float) Math.tanh((a - 0.7f) / 0.29f));
+        return (short) (y * 32767);
+    }
+
+    static void unir(List<File> partes, FileDescriptor destino, float ganancia) throws IOException {
         MediaMuxer m = new MediaMuxer(destino, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
         MediaCodec c = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_AUDIO_AAC);
         try {
@@ -69,7 +77,9 @@ final class Audio {
                     int n = Math.min(e.remaining(), p.datos.remaining()) & ~(2 * canales - 1);
                     ByteBuffer t = p.datos.duplicate();
                     t.limit(t.position() + n);
-                    e.put(t);
+                    e.order(ByteOrder.LITTLE_ENDIAN);
+                    t.order(ByteOrder.LITTLE_ENDIAN);
+                    while (t.hasRemaining()) e.putShort(reforzar(t.getShort(), ganancia));
                     p.datos.position(n == 0 ? p.datos.limit() : p.datos.position() + n);
                     fin = !p.datos.hasRemaining() && siguiente >= partes.size();
                     c.queueInputBuffer(i, 0, n, bytes * 1000000L / (2L * canales * hz), fin ? MediaCodec.BUFFER_FLAG_END_OF_STREAM : 0);

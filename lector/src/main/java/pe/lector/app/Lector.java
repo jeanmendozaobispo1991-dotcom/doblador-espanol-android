@@ -6,6 +6,7 @@ import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.PlaybackParams;
+import android.media.audiofx.LoudnessEnhancer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -48,6 +49,9 @@ final class Lector {
 
     String voz = "", clave = "";
     float velocidad = 1, tono = 1;
+    private float volumen = 1;                 // 1 = normal; más de 1 refuerza la voz
+    private final int sesion;
+    private LoudnessEnhancer refuerzo;
     private Estado estado = Estado.LIBRE;
     private String texto = "";
     private int gen, pos, hasta;
@@ -57,6 +61,8 @@ final class Lector {
     Lector(Context c, Avisos avisos) {
         this.avisos = avisos;
         am = c.getSystemService(AudioManager.class);
+        sesion = am.generateAudioSessionId();
+        try { refuerzo = new LoudnessEnhancer(sesion); } catch (RuntimeException e) { Log.w("Lector", "sin refuerzo de volumen: " + e); }
         carpeta = new File(c.getCacheDir(), "voz");
         carpeta.mkdirs();
         File[] viejos = carpeta.listFiles();
@@ -80,6 +86,24 @@ final class Lector {
         });
     }
 
+    /** Se nota al instante, aunque esté leyendo. */
+    void volumen(float v) {
+        volumen = v;
+        if (refuerzo == null) return;
+        try {
+            refuerzo.setTargetGain(Math.round(2000 * (float) Math.log10(Math.max(1, v))));   // en centésimas de decibelio
+            refuerzo.setEnabled(v > 1);
+            if (BuildConfig.DEBUG) Log.i("Lector", "refuerzo " + refuerzo.getTargetGain() + " " + refuerzo.getEnabled());
+        } catch (RuntimeException e) { Log.w("Lector", "refuerzo: " + e); }
+    }
+    float volumen() { return volumen; }
+    private Bundle opciones() {
+        Bundle b = new Bundle();
+        b.putInt(TextToSpeech.Engine.KEY_PARAM_SESSION_ID, sesion);
+        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Math.min(1, volumen));
+        return b;
+    }
+
     Estado estado() { return estado; }
     private boolean conGemini() { return voz.startsWith(GEMINI); }
     private void poner(Estado e) { if (estado != e) { estado = e; if (BuildConfig.DEBUG) Log.i("Lector", "estado " + e + " en " + pos); avisos.estado(e); } }
@@ -97,7 +121,7 @@ final class Lector {
         if (!preparar()) { falla("Este celular no tiene voz en español. Descárgala en Ajustes, en «Salida de texto a voz»."); return; }
         for (int i = 0; i < partes.size(); i++) {
             int[] p = partes.get(i);
-            tts.speak(t.substring(p[0], p[1]), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), gen + ":" + p[0] + ":" + (i == partes.size() - 1 ? 1 : 0));
+            tts.speak(t.substring(p[0], p[1]), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, opciones(), gen + ":" + p[0] + ":" + (i == partes.size() - 1 ? 1 : 0));
         }
     }
     private boolean preparar() {
@@ -140,6 +164,8 @@ final class Lector {
         mp = new MediaPlayer();
         try {
             mp.setAudioAttributes(TIPO);
+            mp.setAudioSessionId(sesion);
+            mp.setVolume(Math.min(1, volumen), Math.min(1, volumen));
             mp.setDataSource(a.getPath());
             mp.prepare();
             mp.setPlaybackParams(new PlaybackParams().setSpeed(velocidad).setPitch(tono));
@@ -208,5 +234,5 @@ final class Lector {
         return r;
     }
 
-    void cerrar() { callar(); am.abandonAudioFocusRequest(foco); tts.shutdown(); red.shutdownNow(); espera.shutdownNow(); }
+    void cerrar() { callar(); if (refuerzo != null) refuerzo.release(); am.abandonAudioFocusRequest(foco); tts.shutdown(); red.shutdownNow(); espera.shutdownNow(); }
 }
